@@ -1,0 +1,111 @@
+<html>
+
+<head>
+    <script>
+        // Permet de récupérer tous les inputs de la page consistency2
+        params = new URLSearchParams(window.location.search)
+        temps_test = params.get("temps_test")
+        intervalle_clics = params.get("champ_intervalle_clique")
+        moyenne_ecarts = params.get("champ_moyenne_ecarts")
+        nbr_clics = params.get("champ_cpt_cliques")
+
+        // Fonction qui permet de remplir la page avec les infos du formulaire
+        function completer_page() {
+            document.getElementById("txt_temps_test").innerText = temps_test
+            document.getElementById("txt_cps").innerText = Math.round((nbr_clics / temps_test) * 100) / 100
+            document.getElementById("txt_moyenne_ecarts").innerText = Math.round(moyenne_ecarts * 100) / 100
+            document.getElementById("txt_intervalle_clics").innerText = intervalle_clics
+
+            // Si la personne a fait au moins 1 clique tout est normal, sinon on se moque (gentiment bien sûûûûûûûûûr) d'elle
+            if (nbr_clics != 0) {
+                document.getElementById("txt_nbr_cliques").innerText = nbr_clics
+            }
+            else {
+                document.getElementById("gros_txt1").innerText = "Tu n'as pas cliqué gros malin 😆🫵"
+                document.getElementById("gros_txt2").innerText = ""
+            }
+        }
+
+
+
+    </script>
+
+    <style>
+        button {
+            width: 500px;
+            height: 60px;
+            color: white;
+            background: transparent;
+            outline: none;
+            border: 2px solid white;
+            border-radius: 5px;
+            padding: 10;
+            box-sizing: border-box;
+            font-family: 'Times New Roman', Times, serif;
+            box-shadow: 0 0 10px white, inset 0 0 10px white;
+        }
+
+        button:hover {
+            background: white;
+            color: black;
+        }
+
+        body {
+            background-image: url("bg nsi.gif");
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        mark {
+            color: white;
+            background-color: transparent;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 30;
+        }
+
+        .centrer_element {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+
+
+
+
+
+
+<body onload="completer_page()">
+    <form action="consistency2.html" , method="get">
+
+        <mark class="centrer_element">
+            <span id="gros_txt1">
+                Tu as cliqué un total de
+                &nbsp;<span id="txt_nbr_cliques">Err</span>&nbsp; fois en
+                &nbsp;<span id="txt_temps_test">Err</span>&nbsp; secondes, soit
+                &nbsp;<span id="txt_cps">0</span>&nbsp; clics par seconde en moyenne ! </mark></span>
+
+        <br>
+        <br>
+        <br>
+        <mark class="centrer_element"><span id="gros_txt2">Tu as en moyenne un écart de
+                &nbsp;<span id="txt_moyenne_ecarts">0</span>&nbsp;
+                millisecondes par rapport à ton objectif de cliquer toutes les
+                &nbsp;<span id="txt_intervalle_clics">0</span>&nbsp;
+                millisecondes !
+            </span>
+        </mark>
+        <br>
+        <br>
+        <br>
+        <br>
+        <div class="centrer_element">
+            <button type="submit">Recommencer le test</button>
+        </div>
+    </form>
+</body>
+
+
+</html>

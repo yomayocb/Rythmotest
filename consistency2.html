@@ -1,0 +1,245 @@
+<html>
+
+<head>
+    <title>Rythmotest!</title>
+    <script>
+        // Variables dont on aura besoin par la suite
+
+        date_clique1 = 0    // Nécessaire pour calculer l'écart entre 2 cliques
+        date_clique2 = 0    // Nécessaire pour calculer l'écart entre 2 cliques
+        cpt = 0             // Permet de compter les cliques
+        test_fini = false   // Permet de dire si le test est fini ou non (mis à true par la fonction chronometre() lorsque le test est fini)
+        ecarts = []         // Permet de stocker les écarts de cliques par rapport à l'objectif fixé pour en faire la moyenne plus tard
+
+
+        // Fonction qui permet de compter le décalage entre les cliques par rapport à l'objectif fixé
+        // Est appelée à chaque clique sur le bouton
+        function compteur_clique() {
+            document.getElementById("image2").style.animationDuration = `${document.getElementById("intervalle_clique").value * 2}ms `; // Permet de gérer la vitesse du slider par rapport à l'objectif de délai de cliques
+
+            // A chaque appel de la fonction, on icrémente le compteur de cliques de 1
+            cpt += 1
+            // Si c'est le premier clique, on prend la date du clique et on appelle la fonction chronometre()
+            if (cpt == 1) {
+                date_clique1 = Date.now()
+                chronometre()
+            }
+            // Sinon si c'est le deuxième clique, on prend la date du clique mais dans une autre variable et on n'appelle PAS de fonction
+            else if (cpt == 2) {
+                date_clique2 = Date.now()
+            }
+            // Sinon si le clique est un clique paire, on stock la date du clique dans date_clique2, on affiche l'écart sur la page en plus de l'ajouter à la liste ecarts
+            else if (cpt % 2 == 0) {
+                date_clique2 = Date.now()
+                document.getElementById("ecart").innerText = `${date_clique2 - date_clique1 - document.getElementById("intervalle_clique").value}`
+                ecarts[cpt - 2] = date_clique2 - date_clique1 - document.getElementById("intervalle_clique").value
+            }
+            // Sinon (donc si le clique est un clique impair), on fait pareil mais on stock la date dans date_clique1
+            else {
+                date_clique1 = Date.now()
+                document.getElementById("ecart").innerText = `${date_clique1 - date_clique2 - document.getElementById("intervalle_clique").value}`
+                ecarts[cpt - 2] = date_clique1 - date_clique2 - document.getElementById("intervalle_clique").value
+            }
+        }
+
+        // Fonction qui sert de chronomètre, est appelée par la fonction compteur_clique()
+        // lorsque le bouton est appuyé pour la première fois
+        function chronometre() {
+            chrono_base = Date.now(); // Prend la date actuelle afin de définir une base pour le chrono
+            intervalle = setInterval(() => {
+                document.getElementById("chronometre").innerText = ((Date.now() - chrono_base) / 1000); // Permet d'afficher le temps : Date.now() est la date universelle que l'on soustrait à notre base (on fait /1000 pour avoir en secondes)
+                // Si le chronometre est supérieur ou égal au temps fixé du test, on dit que le test est fini et on arrête le chrono
+                if (parseFloat(document.getElementById("chronometre").innerText) >= parseInt(document.getElementById("temps").value)) {
+                    clearInterval(intervalle);
+                    test_fini = true;
+                };
+            }, 1);
+        }
+
+        // Fonction qui permet de calculer la moyenne des écarts donnés par la fonction compteur_cliques
+        // Est appelée à la fin du test (lorsque chronomètre >= temps du test)
+        function calcul_moyenne(cpt) {
+            somme = 0;     // Initialise la variable somme qui correspond à la somme des écarts
+
+            // Pour chaque écarts de la liste écarts, on ajoute sa valeur à somme
+            ecarts.forEach(element => {
+                somme += Math.abs(element)
+            });
+            somme = somme / (cpt - 1)   // Calcule la moyenne en divisant la somme par le nbr de cliques (-1 car on ne compte pas le premier clique qui permet de commencer le test)
+            document.getElementById("moyenne_ecarts").value = somme // Permet de remplir un input invisible avec la moyenne des écarts pour pouvoir l'envoyer via le formulaire
+        };
+
+        // Vérifie toutes les 1 ms si le test est fini
+        setInterval(() => {
+            // Si le test est fini, on arrête de slider, on met le nbr de cliques dans un input invisible et on calcule la moyenne des écarts
+            if (test_fini == true) {
+                document.getElementById("image2").style.animationDuration = `0ms`;
+                document.getElementById("cpt_cliques").value = cpt
+                calcul_moyenne(cpt)
+            }
+        }, 1);
+
+    </script>
+
+<style>
+             /* classes css qui permettent de styliser la page*/
+             /* body centre chaque élément et met un gif sur tout le background*/
+            body{
+                background-image: url("bg nsi.gif");
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            /* change les dimension du boutton, l'arrondi des bords (border radius), la couleur, et la derniere ligne met la glow, 
+            button::hover change l'apparence du boutton quand on a la souris dessus*/
+            button{
+                width: 500px;
+                height: 60px;
+               color: white;
+                background: transparent;
+                outline: none;
+                border: 2px solid white;
+                border-radius: 5px;
+                padding: 10;
+                box-sizing: border-box;
+                font-family: 'Times New Roman', Times, serif;
+                box-shadow: 0 0 10px white, inset 0 0 10px white;
+            }
+
+            button:hover{
+                background: white;
+                color: black;
+            }
+            /* globalement pareil que button*/
+            input{
+                color: white;
+                background: transparent;
+                outline: none;
+                border: 2px solid white;
+                border-radius: 5px;
+                padding: 10;
+                box-sizing: border-box;
+                font-family: 'Times New Roman', Times, serif;
+                box-shadow: 0 0 10px white, inset 0 0 10px white;
+
+            }
+
+            /* change le style du texte*/
+            mark{
+                color: white;
+                background-color: transparent;
+                font-family: 'Times New Roman', Times, serif;
+                font-size: 40;
+            }
+
+            .introduction{
+                font-style: italic;
+                color: rgb(255, 255, 255);
+                background-color: transparent;
+                font-family: 'Times New Roman', Times, serif;
+                font-size: 22;
+            }
+            /* centre un element specifique*/
+            .centrer_element{
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            /* centre un element qui bouge (chrono...)*/
+            .centrer_element_qui_change{
+                position: relative;
+                left: 250px;
+            }
+
+            /* input invsible pour envoyer des infos dans le <form>*/
+            .invisible{
+                display: none;
+            }
+
+            /*s'occupe de bien positioner les images*/
+
+            .image1{
+                width: 500px;
+                position:absolute;
+                
+            }
+
+            /*animation permet de faire bouger le truc qui bouge indéfiniment dans un mouvement linéaire (pas de easing). Le temps de l'anim est géré par le script javascript*/
+            .image2{
+                width: 500px;
+                position: relative;
+                left: -225px;
+                animation : move 0s infinite linear;
+            }
+
+            /* fais bouger le truc; 50% de l'animation = simple aller, 100% de l'animation = aller-retour*/
+            @keyframes move {
+                0%{
+                    transform : translateX(0);
+                }
+
+                50%{
+                    transform : translateX(465px);
+                }
+
+                100%{
+                    transform : translateX(0);
+                }
+                
+            }
+
+
+            
+        </style>
+
+</head>
+
+<body>
+    <form action="resultats.html" , method="get">
+        <div class="introduction"> <div class="centrer_element">L'objectif de ce site web est de tester votre régularité <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; sur un intervalle de temps défini par vous! </div> <br> <div class="centrer_element">Cliquez le bouton "clique moi!" à chaque fois que la barre touche un bord,<br>  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; puis, une fois le test fini, voyez vos résulats!</div></div>
+        <br> 
+        <br> 
+        <br> 
+        <br>
+        <br>
+        <br>
+        <label for="champ_intervalle_clique"><mark>Durée entre chaque clic en millisecondes : &nbsp;</mark></label>
+        <input type="number" name="champ_intervalle_clique" id="intervalle_clique" />
+        <br>
+        <br>
+
+        <div class="centrer_element"><label for="temps_test"><mark>Durée du test en secondes : &nbsp;</mark></label>
+            <input type="number" name="temps_test" id="temps" />
+        </div>
+        <br>
+        <br>
+        <div class="centrer_element"><button type="button" onclick="compteur_clique()" ,> Clique moi! </button></div>
+        <br>
+        <br>
+        <div class="centrer_element"><img class="image1" src="barre_nsi.png">
+            <img id="image2" class="image2" src="barre_slider_nsi.png">
+        </div>
+        <br>
+        <div class="centrer_element_qui_change"><mark>Écart de : <span id="ecart">
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;millisecondes.</mark>
+
+            <br>
+
+            <mark>On en est à <span id="chronometre">0</span> secondes</mark>
+        </div>
+
+        <br>
+        <br>
+        <input type="number" , class="invisible" , id="cpt_cliques" , name="champ_cpt_cliques" , step="1" />
+        <input type="number" , class="invisible" , id="moyenne_ecarts" , name="champ_moyenne_ecarts" , step="any" />
+
+        <br>
+
+        <div class="centrer_element"> <button type="submit"> Envoyer résultat</button> </div>
+    </form>
+
+</body>
+
+</html>
